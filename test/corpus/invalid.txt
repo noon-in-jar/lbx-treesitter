@@ -1,0 +1,241 @@
+==================
+Empty attribute expression
+==================
+
+return <Item x={} />;
+int after = 1;
+
+---
+
+(translation_unit
+  (return_statement
+    (lbx_self_closing_element
+      (lbx_tag_name)
+      (lbx_attribute
+        (lbx_attribute_name)
+        (lbx_attribute_value
+          (lbx_expression
+            (MISSING identifier))))))
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (identifier)
+      (number_literal))))
+
+==================
+Missing attribute value
+==================
+
+auto a = <Button title= />;
+int after = 1;
+
+---
+
+(translation_unit
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (identifier)
+    (ERROR
+      (lbx_tag_name)
+      (lbx_attribute_name)))
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (identifier)
+      (number_literal))))
+
+==================
+Unclosed nested elements
+==================
+
+auto b = <Panel><Text>Hello
+int after = 1;
+
+---
+
+(translation_unit
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lbx_element
+        (lbx_opening_tag
+          (lbx_tag_name))
+        (lbx_element
+          (lbx_opening_tag
+            (lbx_tag_name))
+          (lbx_text)
+          (lbx_incomplete))
+        (lbx_incomplete)))
+    (MISSING ";"))
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (identifier)
+      (number_literal))))
+
+==================
+Unterminated attribute
+==================
+
+auto x = <Button title="oops />;
+int after = 1;
+
+---
+
+(translation_unit
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (identifier)
+    (ERROR
+      (lbx_tag_name)
+      (lbx_attribute_name)))
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (identifier)
+      (number_literal))))
+
+==================
+Missing delimiter
+==================
+
+auto x = <A /;
+int after = 1;
+
+---
+
+(translation_unit
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (identifier)
+    (ERROR
+      (lbx_tag_name)))
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (identifier)
+      (number_literal))))
+
+==================
+Incomplete expression
+==================
+
+auto x = <Button width={a + } />;
+int after = 1;
+
+---
+
+(translation_unit
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lbx_self_closing_element
+        (lbx_tag_name)
+        (lbx_attribute
+          (lbx_attribute_name)
+          (lbx_attribute_value
+            (lbx_expression
+              (identifier)
+              (ERROR)))))))
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (identifier)
+      (number_literal))))
+
+==================
+Unknown entity
+==================
+
+return <Text>&unknown;</Text>;
+int after = 1;
+
+---
+
+(translation_unit
+  (return_statement
+    (ERROR
+      (lbx_opening_tag
+        (lbx_tag_name)))
+    (pointer_expression
+      (identifier)))
+  (ERROR
+    (identifier))
+  (expression_statement)
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (identifier)
+      (number_literal))))
+
+==================
+Unquoted value
+==================
+
+return <Item x=1 />;
+int after = 1;
+
+---
+
+(translation_unit
+  (return_statement
+    (ERROR
+      (lbx_tag_name)
+      (lbx_attribute_name)
+      (number_literal)))
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (identifier)
+      (number_literal))))
+
+==================
+Standalone markup
+==================
+
+<Item />;
+int after = 1;
+
+---
+
+(translation_unit
+  (ERROR
+    (identifier))
+  (expression_statement)
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (identifier)
+      (number_literal))))
+
+==================
+Unsupported operator boundary
+==================
+
+auto v = x + <A />;
+int after = 1;
+
+---
+
+(translation_unit
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (ERROR
+        (identifier))
+      (lbx_self_closing_element
+        (lbx_tag_name))))
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (identifier)
+      (number_literal))))

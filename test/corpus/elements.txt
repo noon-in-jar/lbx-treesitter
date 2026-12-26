@@ -1,0 +1,218 @@
+==================
+Nested elements
+==================
+
+auto view = <Panel><Header /><Body /></Panel>;
+
+---
+
+(translation_unit
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lbx_element
+        (lbx_opening_tag
+          (lbx_tag_name))
+        (lbx_self_closing_element
+          (lbx_tag_name))
+        (lbx_self_closing_element
+          (lbx_tag_name))
+        (lbx_closing_tag
+          (lbx_tag_name))))))
+
+==================
+Qualified and nested templates
+==================
+
+auto a = <ui::Button />;
+auto b = <::components::Card />;
+auto c = <ui::List<Item> />;
+auto d = <Component<std::vector<int>> />;
+
+---
+
+(translation_unit
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lbx_self_closing_element
+        (lbx_tag_name))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lbx_self_closing_element
+        (lbx_tag_name))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lbx_self_closing_element
+        (lbx_tag_name
+          (template_argument_list
+            (type_descriptor
+              (type_identifier)))))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lbx_self_closing_element
+        (lbx_tag_name
+          (template_argument_list
+            (type_descriptor
+              (qualified_identifier
+                (namespace_identifier)
+                (template_type
+                  (type_identifier)
+                  (template_argument_list
+                    (type_descriptor
+                      (primitive_type))))))))))))
+
+==================
+Whitespace, comments and entities
+==================
+
+return <Text>  世界 <!-- note --> &lt;&gt;&amp;&quot;&apos;&#123;&#125;
+  // literal text
+</Text>;
+
+---
+
+(translation_unit
+  (return_statement
+    (lbx_element
+      (lbx_opening_tag
+        (lbx_tag_name))
+      (lbx_text)
+      (lbx_comment)
+      (lbx_text)
+      (lbx_entity)
+      (lbx_entity)
+      (lbx_entity)
+      (lbx_entity)
+      (lbx_entity)
+      (lbx_entity)
+      (lbx_entity)
+      (lbx_text)
+      (lbx_closing_tag
+        (lbx_tag_name)))))
+
+==================
+Deep children
+==================
+
+return <N><N><N><N><N><N><N><N><N><N><N><N><N><N><N><N><Leaf/></N></N></N></N></N></N></N></N></N></N></N></N></N></N></N></N>;
+
+---
+
+(translation_unit
+  (return_statement
+    (lbx_element
+      (lbx_opening_tag
+        (lbx_tag_name))
+      (lbx_element
+        (lbx_opening_tag
+          (lbx_tag_name))
+        (lbx_element
+          (lbx_opening_tag
+            (lbx_tag_name))
+          (lbx_element
+            (lbx_opening_tag
+              (lbx_tag_name))
+            (lbx_element
+              (lbx_opening_tag
+                (lbx_tag_name))
+              (lbx_element
+                (lbx_opening_tag
+                  (lbx_tag_name))
+                (lbx_element
+                  (lbx_opening_tag
+                    (lbx_tag_name))
+                  (lbx_element
+                    (lbx_opening_tag
+                      (lbx_tag_name))
+                    (lbx_element
+                      (lbx_opening_tag
+                        (lbx_tag_name))
+                      (lbx_element
+                        (lbx_opening_tag
+                          (lbx_tag_name))
+                        (lbx_element
+                          (lbx_opening_tag
+                            (lbx_tag_name))
+                          (lbx_element
+                            (lbx_opening_tag
+                              (lbx_tag_name))
+                            (lbx_element
+                              (lbx_opening_tag
+                                (lbx_tag_name))
+                              (lbx_element
+                                (lbx_opening_tag
+                                  (lbx_tag_name))
+                                (lbx_element
+                                  (lbx_opening_tag
+                                    (lbx_tag_name))
+                                  (lbx_element
+                                    (lbx_opening_tag
+                                      (lbx_tag_name))
+                                    (lbx_self_closing_element
+                                      (lbx_tag_name))
+                                    (lbx_closing_tag
+                                      (lbx_tag_name)))
+                                  (lbx_closing_tag
+                                    (lbx_tag_name)))
+                                (lbx_closing_tag
+                                  (lbx_tag_name)))
+                              (lbx_closing_tag
+                                (lbx_tag_name)))
+                            (lbx_closing_tag
+                              (lbx_tag_name)))
+                          (lbx_closing_tag
+                            (lbx_tag_name)))
+                        (lbx_closing_tag
+                          (lbx_tag_name)))
+                      (lbx_closing_tag
+                        (lbx_tag_name)))
+                    (lbx_closing_tag
+                      (lbx_tag_name)))
+                  (lbx_closing_tag
+                    (lbx_tag_name)))
+                (lbx_closing_tag
+                  (lbx_tag_name)))
+              (lbx_closing_tag
+                (lbx_tag_name)))
+            (lbx_closing_tag
+              (lbx_tag_name)))
+          (lbx_closing_tag
+            (lbx_tag_name)))
+        (lbx_closing_tag
+          (lbx_tag_name)))
+      (lbx_closing_tag
+        (lbx_tag_name)))))
+
+==================
+Closing names are checked by the compiler
+==================
+
+auto c = <First></Second>;
+
+---
+
+(translation_unit
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lbx_element
+        (lbx_opening_tag
+          (lbx_tag_name))
+        (lbx_closing_tag
+          (lbx_tag_name))))))

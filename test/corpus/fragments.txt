@@ -1,0 +1,19 @@
+==================
+Empty and recursive
+==================
+
+return <><></><Header /><><Body /></><Footer /></>;
+
+---
+
+(translation_unit
+  (return_statement
+    (lbx_fragment
+      (lbx_fragment)
+      (lbx_self_closing_element
+        (lbx_tag_name))
+      (lbx_fragment
+        (lbx_self_closing_element
+          (lbx_tag_name)))
+      (lbx_self_closing_element
+        (lbx_tag_name)))))

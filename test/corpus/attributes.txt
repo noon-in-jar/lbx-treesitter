@@ -1,0 +1,107 @@
+==================
+Attribute forms
+==================
+
+auto item = <Button title="Continue &amp; go" description='Next step' enabled
+    width={120} path="c:\data\" onClick={[] { handleClick(); }} />;
+auto card = <Card props={makeCardProps(model)} />;
+
+---
+
+(translation_unit
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lbx_self_closing_element
+        (lbx_tag_name)
+        (lbx_attribute
+          (lbx_attribute_name)
+          (lbx_attribute_value
+            (lbx_quoted_string
+              (lbx_entity))))
+        (lbx_attribute
+          (lbx_attribute_name)
+          (lbx_attribute_value
+            (lbx_quoted_string)))
+        (lbx_attribute
+          (lbx_attribute_name))
+        (lbx_attribute
+          (lbx_attribute_name)
+          (lbx_attribute_value
+            (lbx_expression
+              (number_literal))))
+        (lbx_attribute
+          (lbx_attribute_name)
+          (lbx_attribute_value
+            (lbx_quoted_string)))
+        (lbx_attribute
+          (lbx_attribute_name)
+          (lbx_attribute_value
+            (lbx_expression
+              (lambda_expression
+                (lambda_capture_specifier)
+                (compound_statement
+                  (expression_statement
+                    (call_expression
+                      (identifier)
+                      (argument_list)))))))))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lbx_self_closing_element
+        (lbx_tag_name)
+        (lbx_attribute
+          (lbx_attribute_name)
+          (lbx_attribute_value
+            (lbx_expression
+              (call_expression
+                (identifier)
+                (argument_list
+                  (identifier))))))))))
+
+==================
+Ladybyte profile
+==================
+
+@style "app://base.css";
+void f() {
+  @style scoped "app://local.css";
+  auto button = <Button on:ClickEvent={handler} bind:enabled={state}/>;
+}
+
+---
+
+(translation_unit
+  (ladybyte_style
+    (string_literal
+      (string_content)))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement
+      (ladybyte_style
+        (string_literal
+          (string_content)))
+      (declaration
+        (placeholder_type_specifier
+          (auto))
+        (init_declarator
+          (identifier)
+          (lbx_self_closing_element
+            (lbx_tag_name)
+            (lbx_attribute
+              (lbx_attribute_name)
+              (lbx_attribute_value
+                (lbx_expression
+                  (identifier))))
+            (lbx_attribute
+              (lbx_attribute_name)
+              (lbx_attribute_value
+                (lbx_expression
+                  (identifier))))))))))

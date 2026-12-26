@@ -1,0 +1,16 @@
+auto view = <Button enabled title="Continue" />;
+//            ^ tag
+//                   ^ attribute
+//                           ^ attribute
+//                                 ^ string
+int f() { return 1; }
+//        ^ keyword
+auto text = <Text>Hi &amp; <!-- ok -->{value}</Text>;
+//                ^ string
+//                   ^ character.special
+//                          ^ comment
+//                                    ^ punctuation.bracket
+auto group = <><A /></>;
+//           ^ punctuation.bracket
+//             ^ punctuation.bracket
+//                  ^ punctuation.bracket

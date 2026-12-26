@@ -1,0 +1,159 @@
+==================
+C++ operators and templates
+==================
+
+#include <vector>
+std::vector<int> items;
+bool less = a < b;
+bool greater = a > b;
+auto shifted = value << 2;
+auto result = std::make_shared<Component>();
+bool test = a <= b ? c < d : e > f;
+
+---
+
+(translation_unit
+  (preproc_include
+    (system_lib_string))
+  (declaration
+    (qualified_identifier
+      (namespace_identifier)
+      (template_type
+        (type_identifier)
+        (template_argument_list
+          (type_descriptor
+            (primitive_type)))))
+    (identifier))
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (identifier)
+      (binary_expression
+        (identifier)
+        (identifier))))
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (identifier)
+      (binary_expression
+        (identifier)
+        (identifier))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (binary_expression
+        (identifier)
+        (number_literal))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (call_expression
+        (qualified_identifier
+          (namespace_identifier)
+          (template_function
+            (identifier)
+            (template_argument_list
+              (type_descriptor
+                (type_identifier)))))
+        (argument_list))))
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (identifier)
+      (conditional_expression
+        (binary_expression
+          (identifier)
+          (identifier))
+        (binary_expression
+          (identifier)
+          (identifier))
+        (binary_expression
+          (identifier)
+          (identifier))))))
+
+==================
+Protected regions
+==================
+
+#define TEMPLATE <Button />
+const char* text = "<Button />";
+auto ch = '<';
+auto raw = R"delim(<Panel />)delim";
+// <Button />
+/* <Button /> */
+
+---
+
+(translation_unit
+  (preproc_def
+    (identifier)
+    (preproc_arg))
+  (declaration
+    (type_qualifier)
+    (primitive_type)
+    (init_declarator
+      (pointer_declarator
+        (identifier))
+      (string_literal
+        (string_content))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (char_literal
+        (character))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (raw_string_literal
+        (raw_string_delimiter)
+        (raw_string_content)
+        (raw_string_delimiter))))
+  (comment)
+  (comment))
+
+==================
+Digraphs and global qualification
+==================
+
+int a<:2:> = <%1,2%>;
+int f() <% return a<:0:>; %>
+auto card = <::ui::Card/>;
+
+---
+
+(translation_unit
+  (declaration
+    (primitive_type)
+    (init_declarator
+      (array_declarator
+        (identifier)
+        (number_literal))
+      (initializer_list
+        (number_literal)
+        (number_literal))))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement
+      (return_statement
+        (subscript_expression
+          (identifier)
+          (subscript_argument_list
+            (number_literal))))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lbx_self_closing_element
+        (lbx_tag_name)))))

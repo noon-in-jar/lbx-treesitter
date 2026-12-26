@@ -1,0 +1,19 @@
+{
+  "name": "lbx-treesitter",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "generate": "tree-sitter generate",
+    "build": "tree-sitter build",
+    "test": "tree-sitter test && node test/regression.js"
+  },
+  "devDependencies": {
+    "tree-sitter-c": "0.23.6",
+    "tree-sitter-cli": "0.26.9",
+    "tree-sitter-cpp": "0.23.4"
+  },
+  "allowScripts": {
+    "tree-sitter-cli": true
+  }
+}

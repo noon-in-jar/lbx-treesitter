@@ -1,0 +1,18 @@
+{
+  "grammars": [{
+    "name": "lbx",
+    "camelcase": "LBX",
+    "scope": "source.lbx",
+    "path": ".",
+    "file-types": ["lbx", "lbxh"],
+    "highlights": "queries/highlights.scm"
+  }],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "LBX 0.1 grammar for Tree-sitter",
+    "authors": [{"name": "Noon in Jar"}],
+    "links": {"repository": "https://github.com/noon-in-jar/lbx-treesitter"}
+  },
+  "bindings": {"c": true}
+}

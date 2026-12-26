@@ -1,0 +1,223 @@
+==================
+Recursive markup in C++
+==================
+
+return <Group>
+    {map(items, [](const auto& item) {
+        return <Item value={item} />;
+    })}
+    {condition ? <First /> : <Second />}
+    {make(Point{1, 2}, "}", R"tag({})tag")}
+    {/* ignored */}{}
+</Group>;
+
+---
+
+(translation_unit
+  (return_statement
+    (lbx_element
+      (lbx_opening_tag
+        (lbx_tag_name))
+      (lbx_text)
+      (lbx_expression
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier)
+            (lambda_expression
+              (lambda_capture_specifier)
+              (abstract_function_declarator
+                (parameter_list
+                  (parameter_declaration
+                    (type_qualifier)
+                    (placeholder_type_specifier
+                      (auto))
+                    (reference_declarator
+                      (identifier)))))
+              (compound_statement
+                (return_statement
+                  (lbx_self_closing_element
+                    (lbx_tag_name)
+                    (lbx_attribute
+                      (lbx_attribute_name)
+                      (lbx_attribute_value
+                        (lbx_expression
+                          (identifier)))))))))))
+      (lbx_text)
+      (lbx_expression
+        (conditional_expression
+          (identifier)
+          (lbx_self_closing_element
+            (lbx_tag_name))
+          (lbx_self_closing_element
+            (lbx_tag_name))))
+      (lbx_text)
+      (lbx_expression
+        (call_expression
+          (identifier)
+          (argument_list
+            (compound_literal_expression
+              (type_identifier)
+              (initializer_list
+                (number_literal)
+                (number_literal)))
+            (string_literal
+              (string_content))
+            (raw_string_literal
+              (raw_string_delimiter)
+              (raw_string_content)
+              (raw_string_delimiter)))))
+      (lbx_text)
+      (lbx_expression
+        (comment))
+      (lbx_expression)
+      (lbx_text)
+      (lbx_closing_tag
+        (lbx_tag_name)))))
+
+==================
+Operand boundaries
+==================
+
+void f() {
+  x = /* leading */ <X/>;
+  consume(<A/>, <B/>);
+  auto list = {<A/>, <B/>};
+  auto n = value + (<X/>);
+  co_yield <Y/>;
+  co_return <R/>;
+  throw <E/>;
+}
+
+---
+
+(translation_unit
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (comment)
+          (lbx_self_closing_element
+            (lbx_tag_name))))
+      (expression_statement
+        (call_expression
+          (identifier)
+          (argument_list
+            (lbx_self_closing_element
+              (lbx_tag_name))
+            (lbx_self_closing_element
+              (lbx_tag_name)))))
+      (declaration
+        (placeholder_type_specifier
+          (auto))
+        (init_declarator
+          (identifier)
+          (initializer_list
+            (lbx_self_closing_element
+              (lbx_tag_name))
+            (lbx_self_closing_element
+              (lbx_tag_name)))))
+      (declaration
+        (placeholder_type_specifier
+          (auto))
+        (init_declarator
+          (identifier)
+          (binary_expression
+            (identifier)
+            (parenthesized_expression
+              (lbx_self_closing_element
+                (lbx_tag_name))))))
+      (co_yield_statement
+        (lbx_self_closing_element
+          (lbx_tag_name)))
+      (co_return_statement
+        (lbx_self_closing_element
+          (lbx_tag_name)))
+      (throw_statement
+        (lbx_self_closing_element
+          (lbx_tag_name))))))
+
+==================
+Declarations, captures and statement boundaries
+==================
+
+struct S { Widget item = <A/>; };
+void f() { <X/>; }
+auto x = [v = <X/>](){return v;};
+auto z = (x = <Y/>);
+auto v = flag ? <A/> : <B/>;
+auto other = fn(1, <A/>);
+
+---
+
+(translation_unit
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (field_declaration
+        (type_identifier)
+        (field_identifier)
+        (lbx_self_closing_element
+          (lbx_tag_name)))))
+  (function_definition
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list))
+    (compound_statement
+      (expression_statement
+        (lbx_self_closing_element
+          (lbx_tag_name)))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lambda_expression
+        (lambda_capture_specifier
+          (lambda_capture_initializer
+            (identifier)
+            (lbx_self_closing_element
+              (lbx_tag_name))))
+        (abstract_function_declarator
+          (parameter_list))
+        (compound_statement
+          (return_statement
+            (identifier))))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (parenthesized_expression
+        (assignment_expression
+          (identifier)
+          (lbx_self_closing_element
+            (lbx_tag_name))))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (conditional_expression
+        (identifier)
+        (lbx_self_closing_element
+          (lbx_tag_name))
+        (lbx_self_closing_element
+          (lbx_tag_name)))))
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (call_expression
+        (identifier)
+        (argument_list
+          (number_literal)
+          (lbx_self_closing_element
+            (lbx_tag_name)))))))
