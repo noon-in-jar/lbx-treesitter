@@ -53,6 +53,50 @@ Include `bindings/c/tree-sitter-lbx.h` and pass `tree_sitter_lbx()` to
 `ts_tree_edit` and pass the edited old tree to the next parse. Node.js,
 the LBX compiler and Ladybyte are unnecessary at runtime.
 
+## Neovim usage
+
+Neovim can load the parser and highlighting queries directly through its
+built-in Tree-sitter support. These steps were tested on Linux with Neovim
+0.13.0. No plugin is required.
+
+From the repository root, build the parser and link it into Neovim's
+configuration directory. If you use a custom configuration, check the
+directory with `:echo stdpath('config')` and adjust `config` below.
+
+```sh
+npm ci
+npx tree-sitter build
+
+config="${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
+mkdir -p "$config/parser" "$config/queries/lbx"
+ln -s "$PWD/parser.so" "$config/parser/lbx.so"
+ln -s "$PWD/queries/highlights.scm" "$config/queries/lbx/highlights.scm"
+```
+
+Add the following to your `init.lua` to detect both extensions and start
+highlighting when an LBX buffer opens.
+
+```lua
+vim.filetype.add({
+  extension = { lbx = "lbx", lbxh = "lbx" },
+})
+
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "lbx",
+  callback = function(args)
+    vim.treesitter.start(args.buf, "lbx")
+  end,
+})
+```
+
+Restart Neovim and run `nvim examples/components.lbx` from the repository
+root. Check that `:set filetype?` reports `filetype=lbx`. Use `:InspectTree`
+to browse the syntax tree or `:Inspect` on a tag to see its highlight captures.
+
+Keep the checkout in place so the links stay valid. After grammar or scanner
+changes, run `npm run generate` and `npm run build`, then restart Neovim.
+Query-only edits require just a restart.
+
 ## Grammar and queries
 
 `grammar.js` extends the pinned C++ grammar at operand positions from
