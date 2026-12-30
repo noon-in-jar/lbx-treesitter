@@ -39,6 +39,60 @@ and fields. After changing the grammar, regenerate and commit
 `src/parser.c`, `src/grammar.json`, `src/node-types.json` and the generated
 headers together. Review corpus changes before accepting them.
 
+## WebAssembly via npm
+
+Configure npm for GitHub Packages once. Enter your GitHub username and
+a classic personal access token with `read:packages` when prompted.
+
+```sh
+npm login --scope=@noon-in-jar --auth-type=legacy --registry=https://npm.pkg.github.com
+npm install @noon-in-jar/lbx-treesitter web-tree-sitter@0.26
+```
+
+In a Node.js ES module, load the grammar by its package path.
+
+```js
+import { createRequire } from 'node:module';
+import { Language, Parser } from 'web-tree-sitter';
+
+const require = createRequire(import.meta.url);
+await Parser.init();
+const language = await Language.load(
+  require.resolve('@noon-in-jar/lbx-treesitter/tree-sitter-lbx.wasm')
+);
+const parser = new Parser();
+parser.setLanguage(language);
+const tree = parser.parse('auto view = <Text>Hello</Text>;');
+console.log(tree.rootNode.toString());
+tree.delete();
+parser.delete();
+```
+
+For browsers, serve `tree-sitter-lbx.wasm` as a static asset and pass its URL
+to `Language.load`. The package also includes `queries/highlights.scm`,
+`queries/injections.scm` and `src/node-types.json`.
+
+## Building and publishing
+
+After `npm ci`, run `npm run build:wasm` to compile the checked-in C sources
+into `tree-sitter-lbx.wasm`. Run `npm run generate` first if you changed
+`grammar.js`. The CLI downloads and caches the WASI SDK on first use.
+
+Run `npm pack` to rebuild the WASM and create a local tarball. To publish
+a new patch release from a clean, committed `main` branch, run
+
+```sh
+npm version patch
+git push origin main --follow-tags
+```
+
+[GitHub Actions](https://github.com/noon-in-jar/lbx-treesitter/actions/workflows/publish.yml)
+publishes `@noon-in-jar/lbx-treesitter` to GitHub Packages on stable version
+tags such as `v0.1.1`. The tag must match `package.json`. The workflow runs
+the tests, builds the WASM through `prepack`, and publishes the tarball
+using the repository's automatic `GITHUB_TOKEN`. No personal token is
+needed for the workflow.
+
 ## Native use
 
 Compile the checked-in C sources and link them with a Tree-sitter runtime

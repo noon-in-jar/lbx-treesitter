@@ -1,12 +1,14 @@
 {
-  "name": "lbx-treesitter",
+  "name": "@noon-in-jar/lbx-treesitter",
   "version": "0.1.0",
-  "private": true,
   "license": "MIT",
   "scripts": {
     "generate": "tree-sitter generate",
     "build": "tree-sitter build",
-    "test": "tree-sitter test && node test/regression.js"
+    "test": "tree-sitter test && node test/regression.js",
+    "build:wasm": "tree-sitter build --wasm -o tree-sitter-lbx.wasm",
+    "prepack": "npm run build:wasm",
+    "prepublishOnly": "npm test"
   },
   "devDependencies": {
     "tree-sitter-c": "0.23.6",
@@ -15,5 +17,13 @@
   },
   "allowScripts": {
     "tree-sitter-cli": true
-  }
+  },
+  "description": "Tree-sitter grammar for LBX with a prebuilt WebAssembly parser",
+  "repository": "github:noon-in-jar/lbx-treesitter",
+  "files": [
+    "tree-sitter-lbx.wasm",
+    "queries/*.scm",
+    "src/node-types.json",
+    "THIRD_PARTY_NOTICES"
+  ]
 }
