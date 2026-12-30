@@ -24,6 +24,11 @@ const identifier = /[a-zA-Z_][a-zA-Z_0-9]*/;
 const tag = /(::)?[a-zA-Z_][a-zA-Z_0-9]*(::[a-zA-Z_][a-zA-Z_0-9]*)*/;
 
 // Optional Ladybyte syntax. Runtime and profile validation belong to LBX.
+const styles = ['Style', 'ladybyte::ui::declarative::Style', '::ladybyte::ui::declarative::Style'];
+const styleStart = ($, name) => seq('<',
+  field('name', alias(token.immediate(name), $.lbx_tag_name)),
+  repeat(field('attribute', $.lbx_attribute)));
+
 const profile = {
   _top_level_item: ($, original) => choice(original, $.ladybyte_style),
   _non_case_statement: ($, original) => choice(original, $.ladybyte_style),
@@ -33,7 +38,8 @@ const profile = {
 
 module.exports = grammar(cpp, {
   name: 'lbx',
-  externals: ($, original) => [...original, $.lbx_text, $._lbx_double, $._lbx_single, $.lbx_incomplete],
+  externals: ($, original) => [...original, $.lbx_text, $._lbx_double, $._lbx_single, $.lbx_incomplete,
+    $._css_short, $._css_qualified, $._css_global],
   conflicts: ($, original) => [...original, [$.assignment_expression, $.lambda_capture_initializer]],
   rules: {
     ...profile,
@@ -72,7 +78,18 @@ module.exports = grammar(cpp, {
     )),
 
     _lbx_markup: $ => choice($.lbx_element, $.lbx_self_closing_element, $.lbx_fragment),
-    lbx_element: $ => seq(
+    lbx_element: $ => choice(
+      ...[$._css_short, $._css_qualified, $._css_global].map((css, i) => seq(
+        field('open', alias($['_style_open_' + i], $.lbx_opening_tag)),
+        optional(choice(field('child', alias(css, $.lbx_css)),
+          seq(field('child', $.lbx_expression), repeat(field('child', $._lbx_child))))),
+        field('close', $.lbx_closing_tag),
+      )),
+      $._ordinary_element,
+    ),
+    ...Object.fromEntries(styles.map((name, i) =>
+      ['_style_open_' + i, $ => seq(styleStart($, name), '>')])),
+    _ordinary_element: $ => seq(
       field('open', $.lbx_opening_tag),
       repeat(field('child', $._lbx_child)),
       field('close', choice($.lbx_closing_tag, $.lbx_incomplete)),
@@ -80,9 +97,13 @@ module.exports = grammar(cpp, {
     _lbx_start: $ => seq('<', field('name', $.lbx_tag_name),
       repeat(field('attribute', $.lbx_attribute))),
     lbx_opening_tag: $ => seq($._lbx_start, '>'),
-    lbx_self_closing_element: $ => seq($._lbx_start, '/>'),
-    lbx_closing_tag: $ => seq('</', field('name', $.lbx_tag_name), '>'),
-    lbx_tag_name: $ => seq(token.immediate(tag), optional($.template_argument_list)),
+    lbx_self_closing_element: $ => seq(choice($._lbx_start, ...styles.map(name => styleStart($, name))), '/>'),
+    lbx_closing_tag: $ => seq('</', field('name', choice($.lbx_tag_name,      ...styles.map(name => alias(token.immediate(name), $.lbx_tag_name)))), '>'),
+    lbx_tag_name: $ => choice(
+      seq(token.immediate(tag), optional($.template_argument_list)),
+      // A template specialization is an ordinary component even for Style.
+      seq(choice(...styles.map(name => token.immediate(name))), $.template_argument_list),
+    ),
     lbx_fragment: $ => seq('<>', repeat(field('child', $._lbx_child)), '</>'),
 
     lbx_attribute: $ => seq(field('name', $.lbx_attribute_name),

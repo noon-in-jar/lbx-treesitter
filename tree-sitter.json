@@ -5,7 +5,8 @@
     "scope": "source.lbx",
     "path": ".",
     "file-types": ["lbx", "lbxh"],
-    "highlights": "queries/highlights.scm"
+    "highlights": "queries/highlights.scm",
+    "injections": "queries/injections.scm"
   }],
   "metadata": {
     "version": "0.1.0",

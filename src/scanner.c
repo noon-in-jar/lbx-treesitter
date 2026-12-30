@@ -5,7 +5,8 @@
 #include <string.h>
 #include <wctype.h>
 
-enum TokenType { RAW_STRING_DELIMITER, RAW_STRING_CONTENT, LBX_TEXT, LBX_DOUBLE, LBX_SINGLE, LBX_INCOMPLETE };
+enum TokenType { RAW_STRING_DELIMITER, RAW_STRING_CONTENT, LBX_TEXT, LBX_DOUBLE, LBX_SINGLE, LBX_INCOMPLETE,
+                 CSS_SHORT, CSS_QUALIFIED, CSS_GLOBAL };
 
 /// The spec limits delimiters to 16 chars
 #define MAX_DELIMITER_LENGTH 16
@@ -131,12 +132,68 @@ static bool scan_span(TSLexer *lexer, enum TokenType type, bool can_close) {
     return fallback ? before_fallback : consumed;
 }
 
+// Look past a candidate closing tag without including it in the CSS range.
+static bool scan_css(TSLexer *lexer, enum TokenType type) {
+    static const char *const ends[] = {
+        "</Style", "</ladybyte::ui::declarative::Style", "</::ladybyte::ui::declarative::Style"
+    };
+    bool consumed = false;
+    while (iswspace(lexer->lookahead)) {
+        advance(lexer);
+        consumed = true;
+    }
+    // Let the grammar parse legacy braced C++ bodies.
+    if (lexer->lookahead == '{') return false;
+
+    lexer->result_symbol = type;
+    while (!lexer->eof(lexer)) {
+        int c = lexer->lookahead;
+        if (c == '<') {
+            lexer->mark_end(lexer);
+            const char *end = ends[type - CSS_SHORT];
+            while (*end && lexer->lookahead == *end) {
+                advance(lexer);
+                ++end;
+            }
+            if (!*end && (lexer->lookahead == '>' || iswspace(lexer->lookahead)))
+                return consumed;
+        } else {
+            advance(lexer);
+            if (c == '"' || c == '\'') {
+                while (!lexer->eof(lexer)) {
+                    int ch = lexer->lookahead;
+                    advance(lexer);
+                    if (ch == c) break;
+                    if (ch == '\\' && !lexer->eof(lexer)) advance(lexer);
+                }
+            } else if (c == '/' && lexer->lookahead == '*') {
+                advance(lexer);
+                while (!lexer->eof(lexer)) {
+                    int ch = lexer->lookahead;
+                    advance(lexer);
+                    if (ch == '*' && lexer->lookahead == '/') {
+                        advance(lexer);
+                        break;
+                    }
+                }
+            }
+        }
+        consumed = true;
+    }
+    lexer->mark_end(lexer);
+    return consumed;
+}
+
 bool tree_sitter_lbx_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     Scanner *scanner = (Scanner *)payload;
 
     if (valid_symbols[RAW_STRING_DELIMITER] && valid_symbols[RAW_STRING_CONTENT]) {
         // we're in error recovery
         return false;
+    }
+
+    for (int type = CSS_SHORT; type <= CSS_GLOBAL; ++type) {
+        if (valid_symbols[type]) return scan_css(lexer, type);
     }
 
     for (int type = LBX_TEXT; type <= LBX_SINGLE; ++type) {

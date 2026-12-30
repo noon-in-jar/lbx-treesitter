@@ -166,3 +166,4 @@
 (lbx_fragment ["<>" "</>"] @punctuation.bracket)
 (lbx_expression ["{" "}"] @punctuation.bracket)
 (ladybyte_style ["@style" "scoped"] @keyword)
+(lbx_css) @string

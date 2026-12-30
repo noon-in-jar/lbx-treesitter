@@ -1,0 +1,97 @@
+==================
+Literal CSS and rich text
+==================
+auto x = <Div><Style>
+  /* </Style> */ .a { content: "a\"</Style>"; }
+</Style><P>Hello <Strong>world</Strong> !</P></Div>;
+---
+
+(translation_unit
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lbx_element
+        (lbx_opening_tag
+          (lbx_tag_name))
+        (lbx_element
+          (lbx_opening_tag
+            (lbx_tag_name))
+          (lbx_css)
+          (lbx_closing_tag
+            (lbx_tag_name)))
+        (lbx_element
+          (lbx_opening_tag
+            (lbx_tag_name))
+          (lbx_text)
+          (lbx_element
+            (lbx_opening_tag
+              (lbx_tag_name))
+            (lbx_text)
+            (lbx_closing_tag
+              (lbx_tag_name)))
+          (lbx_text)
+          (lbx_closing_tag
+            (lbx_tag_name)))
+        (lbx_closing_tag
+          (lbx_tag_name))))))
+
+==================
+Legacy C++ and custom components
+==================
+auto x = <Head><Style> {R"(a {})"}</Style><app::Style>{value}</app::Style></Head>;
+---
+
+(translation_unit
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lbx_element
+        (lbx_opening_tag
+          (lbx_tag_name))
+        (lbx_element
+          (lbx_opening_tag
+            (lbx_tag_name))
+          (lbx_expression
+            (raw_string_literal
+              (raw_string_content)))
+          (lbx_closing_tag
+            (lbx_tag_name)))
+        (lbx_element
+          (lbx_opening_tag
+            (lbx_tag_name))
+          (lbx_expression
+            (identifier))
+          (lbx_closing_tag
+            (lbx_tag_name)))
+        (lbx_closing_tag
+          (lbx_tag_name))))))
+
+==================
+Qualified Style
+==================
+auto x = <><ladybyte::ui::declarative::Style>a {}</ladybyte::ui::declarative::Style><::ladybyte::ui::declarative::Style>b {}</::ladybyte::ui::declarative::Style></>;
+---
+
+(translation_unit
+  (declaration
+    (placeholder_type_specifier
+      (auto))
+    (init_declarator
+      (identifier)
+      (lbx_fragment
+        (lbx_element
+          (lbx_opening_tag
+            (lbx_tag_name))
+          (lbx_css)
+          (lbx_closing_tag
+            (lbx_tag_name)))
+        (lbx_element
+          (lbx_opening_tag
+            (lbx_tag_name))
+          (lbx_css)
+          (lbx_closing_tag
+            (lbx_tag_name)))))))

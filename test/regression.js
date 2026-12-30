@@ -15,9 +15,11 @@ parse('-q', 'examples/basic.lbx', 'examples/components.lbx', 'test/fixtures/conf
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lbx-'));
 try {
   const file = path.join(dir, 'edit.lbxh');
-  const source = 'auto x = <Box title="Hi">{R"tag(<X/>)tag"}<A /></Box>;\n';
+  const source = 'auto x = <Box title="Hi">{R"tag(<X/>)tag"}<A /><Style>.a { color: red }</Style><Style<T> /></Box>;\n';
   for (const [before, after] of [
     ['<X/>', '})tagX"'],
+    ['red', 'blue /* </Style> */'],
+    ['.a { color: red }', '{sheet}'],
     ['Hi', 'Welcome &amp; hello'],
     ['<A />', '<><B />{value}</>'],
   ]) {

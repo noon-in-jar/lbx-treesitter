@@ -4150,6 +4150,10 @@
             "named": true
           },
           {
+            "type": "lbx_css",
+            "named": true
+          },
+          {
             "type": "lbx_element",
             "named": true
           },
@@ -7826,6 +7830,10 @@
     "named": false
   },
   {
+    "type": "::ladybyte::ui::declarative::Style",
+    "named": false
+  },
+  {
     "type": ";",
     "named": false
   },
@@ -7911,6 +7919,10 @@
   },
   {
     "type": "R\"",
+    "named": false
+  },
+  {
+    "type": "Style",
     "named": false
   },
   {
@@ -8263,7 +8275,15 @@
     "named": false
   },
   {
+    "type": "ladybyte::ui::declarative::Style",
+    "named": false
+  },
+  {
     "type": "lbx_comment",
+    "named": true
+  },
+  {
+    "type": "lbx_css",
     "named": true
   },
   {

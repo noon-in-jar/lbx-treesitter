@@ -70,6 +70,7 @@ npx tree-sitter build
 config="${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
 mkdir -p "$config/parser" "$config/queries/lbx"
 ln -s "$PWD/parser.so" "$config/parser/lbx.so"
+ln -s "$PWD/queries/injections.scm" "$config/queries/lbx/injections.scm"
 ln -s "$PWD/queries/highlights.scm" "$config/queries/lbx/highlights.scm"
 ```
 
@@ -116,7 +117,13 @@ Standalone markup at translation-unit start is invalid.
   and spelling. The parser never decodes entities or normalizes text.
 - The separate Ladybyte rules recognize `@style`, `@style scoped`,
   `on:Event` and `bind:property`. They are always available and perform
-  no registration, CSS parsing or property lowering.
+  no registration or property lowering.
+- The parser assumes Ladybyte semantics for `<Style>` and its exact
+  `ladybyte::ui::declarative` equivalents, including a leading `::` on
+  the namespace. Literal bodies produce an `lbx_css` node. Editors with
+  a CSS parser can highlight it through `queries/injections.scm`.
+  A leading braced expression still selects C++. Custom names such as
+  `app::Style` and template specializations use ordinary LBX children.
 
 `src/scanner.c` retains the C++ raw-string delimiter scanner and its
 serialization. LBX text and quoted spans use stateless scanning to preserve
@@ -142,8 +149,8 @@ sections and scanner when upgrading the grammar dependencies.
 
 ## Sources and license
 
-- [LBX specification, reference compiler and fixtures](https://github.com/noon-in-jar/lbx/tree/aef3184e630ba456b8d36e1db3acbe5cec6c2d97c9aed37678b09c6e5d1f2d40)
-  at `aef3184e630ba456b8d36e1db3acbe5cec6c2d97c9aed37678b09c6e5d1f2d40`.
+- [LBX specification, reference compiler and fixtures](https://github.com/noon-in-jar/lbx/tree/c25d316fc8270b1434180bb271501b01e619fdc49be27618f5a4240646a1ebb6)
+  at `c25d316fc8270b1434180bb271501b01e619fdc49be27618f5a4240646a1ebb6`.
   The examples and `test/fixtures/conformance.lbx` are copied from this revision.
 - [tree-sitter-cpp](https://github.com/tree-sitter/tree-sitter-cpp/tree/f41e1a044c8a84ea9fa8577fdd2eab92ec96de02)
   at `f41e1a044c8a84ea9fa8577fdd2eab92ec96de02` (0.23.4).
